@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sarajevo Tram Network Simulation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Sarajevo Tram Network Simulation</h1>
+  <!-- Simple tab buttons to switch between the setup and simulation views -->
+    <div class="tab-bar">
+      <button id="tabSetup" class="tab active" type="button">Setup</button>
+      <button id="tabSimulation" class="tab" type="button">Simulation</button>
+      <button id="tabPatterns" class="tab" type="button">Day Patterns</button>
+      <button id="tabRatings" class="tab" type="button">Station Ratings</button>
+      <button id="tabMetrics" class="tab" type="button">Metrics</button>
+    </div>
+
+  <!-- Setup panel where the user can configure lines, timetables and passenger demand -->
+  <section id="setupPanel" class="panel">
+    <h2>Setup</h2>
+    <p>Configure tram lines, timetables and passenger demand for your simulation.</p>
+    <div class="line-config">
+      <h3>Tram Lines</h3>
+      <table id="lineTable">
+        <thead>
+          <tr>
+            <th>Line</th>
+            <!-- Specify how many trams operate throughout the day. By default only one
+                 tram is allocated to each line, except for the busiest routes (3 and 8).
+                 Use this column to add or remove vehicles from a line. -->
+            <th>Trams</th>
+            <!-- Optional extra trams dispatched during rush hour. These vehicles start
+                 service at the beginning of the morning and afternoon peaks. -->
+            <th>Peak Trams</th>
+            <th>Off‑peak headway (min)</th>
+            <th>Peak headway (min)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Rows will be populated by script.js -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Preset scenarios allow you to quickly switch between different service
+         patterns and passenger assumptions.  Selecting a scenario will update
+         the number of trams per line, peak trams, demand parameters and station
+         weights.  "Custom" preserves your current settings. -->
+    <div class="scenario-config">
+      <h3>Preset Scenarios</h3>
+      <p>Choose a pre‑defined scenario to populate the simulation with typical service patterns. You can still customise any value afterwards.</p>
+      <label>
+        Scenario:
+        <select id="scenarioSelect">
+          <option value="custom" selected>Custom (current settings)</option>
+          <option value="base">Base – moderate demand with 1 tram on most lines</option>
+          <option value="rush">Rush Hour – more trams and higher demand</option>
+          <option value="low">Low Service – fewer trams and lighter demand</option>
+        </select>
+      </label>
+      <button id="loadScenario" type="button">Load Scenario</button>
+    </div>
+
+    <div class="service-config">
+      <h3>Service Hours &amp; Day Type</h3>
+      <p>
+        Define when trams operate during the day and choose whether the
+        simulation should represent a weekday or weekend. Default service
+        hours are 05:00–24:00.
+      </p>
+      <label>
+        Start hour:
+        <input id="startHour" type="number" min="0" max="23" value="5" />
+      </label>
+      <label>
+        End hour:
+        <input id="endHour" type="number" min="1" max="24" value="24" />
+      </label>
+      <label>
+        Day type:
+        <select id="dayType">
+          <option value="weekday">Weekday</option>
+          <option value="weekend">Weekend</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- Schedule configuration removed in favour of simplified per-line tram counts and peak trams.
+         Hourly departures are now inferred from the number of trams and peak headways. -->
+    <div class="demand-config">
+      <h3>Passenger Demand</h3>
+      <p>
+        Passenger demand is defined per station for every 15-minute interval.
+        Select a station below to view or edit its demand profile. The demand
+        distribution is initialised with higher flows during school and work
+        periods. You can fine‑tune the values to better reflect your scenario.
+      </p>
+      <select id="stationSelect"></select>
+      <div id="demandTableContainer"></div>
+      <div id="demandChartContainer" style="margin-top: 20px; height: 250px;">
+        <canvas id="demandChart"></canvas>
+      </div>
+      <p style="margin-top: 10px;">
+        The simulation generates passengers independently at each station for every 15‑minute interval. For each arrival
+        interval, a random number from 0 to <strong>Base demand max</strong> is drawn, then multiplied by:
+        <ul>
+          <li><strong>Time‑of‑day weight</strong> – peaks during school/work hours on weekdays and mid‑morning/late‑afternoon on weekends.</li>
+          <li><strong>Station rating</strong> – a 1–5 multiplier you set in the Station Ratings tab (default 3).</li>
+          <li><strong>Population weight</strong> – an approximate population or catchment size for each stop, editable in the Station Ratings tab.</li>
+        </ul>
+        The bar chart above sums these passengers across the entire day for each stop, highlighting where demand is highest. Adjust
+        the ratings, population weights or base demand to see how the distribution changes.
+      </p>
+    </div>
+    <div class="data-buttons">
+      <button id="exportButton" type="button">Export Setup</button>
+      <label class="import-label">
+        Import Setup
+        <input id="importInput" type="file" accept="application/json" />
+      </label>
+    </div>
+  </section>
+
+  <!-- Simulation panel where the animation and statistics are displayed -->
+  <section id="simulationPanel" class="panel hidden">
+    <h2>Simulation</h2>
+    <div class="controls">
+      <button id="startSim" type="button">Start</button>
+      <button id="pauseSim" type="button" disabled>Pause</button>
+      <label>
+        Speed:
+        <select id="simSpeed">
+          <option value="1">1×</option>
+          <option value="5">5×</option>
+          <option value="10">10×</option>
+          <option value="30">30×</option>
+          <option value="60">60×</option>
+          <option value="120">120×</option>
+          <option value="240">240×</option>
+          <option value="600">600×</option>
+          <option value="1200">1200×</option>
+          <option value="2400">2400×</option>
+        </select>
+      </label>
+      <!-- Input for configuring the green phase of traffic lights (in seconds) -->
+      <label class="traffic-light">
+        Green light (s):
+        <input type="number" id="greenDuration" min="10" value="60" />
+      </label>
+    </div>
+    <canvas id="simCanvas" width="1000" height="400"></canvas>
+    <!-- Progress bar showing simulation time as a fraction of the operating day -->
+    <div class="progress-container">
+      <label for="timeProgress"><strong>Time progress:</strong></label>
+      <input id="timeProgress" type="range" min="0" max="86400" value="0" disabled style="width:70%;">
+      <span id="timeDisplay"></span>
+    </div>
+    <div id="stats" class="stats">
+      <!-- Simulation statistics will appear here -->
+    </div>
+
+    <!-- Legend indicating which colour corresponds to each tram line -->
+    <div id="legend" class="legend"></div>
+
+    <!-- Line visibility filters.  Use these checkboxes to toggle individual
+         tram lines on or off in the simulation view.  All lines are shown by
+         default. -->
+    <div id="filterControls" class="filters"></div>
+
+    <div class="results-controls">
+      <button id="toggleResults" type="button">Show Results</button>
+      <button id="toggleSchedule" type="button">Show Schedule</button>
+    </div>
+    <div id="resultsTableContainer" class="results hidden">
+      <!-- Table summarising served and missed passengers per station will appear here -->
+    </div>
+    <div id="scheduleTableContainer" class="results hidden">
+      <!-- Table showing departure and arrival times for each tram will be inserted here -->
+    </div>
+  </section>
+
+  <!-- Patterns panel (new) for configuring different daily demand profiles. For now this
+       acts as a placeholder to allow future expansion such as charts comparing
+       weekday and weekend demand. -->
+  <section id="patternsPanel" class="panel hidden">
+    <h2>Day Patterns</h2>
+    <p>
+      This tab will allow you to configure demand patterns for different days
+      of the week and eventually compare simulation results for weekdays and
+      weekends. For now it serves as a placeholder. Future iterations may
+      include charts and additional configuration options.
+    </p>
+    <p>
+      Select a day type below to adjust the weighting of demand for that day.
+    </p>
+    <label>
+      Day type:
+      <select id="patternDayType">
+        <option value="weekday">Weekday</option>
+        <option value="weekend">Weekend</option>
+      </select>
+    </label>
+    <div id="patternConfig">
+      <!-- Additional controls for configuring demand profiles will be inserted here in future versions -->
+      <p><em>Coming soon…</em></p>
+    </div>
+  </section>
+
+  <!-- Ratings panel for assigning frequency ratings to each station. -->
+  <section id="ratingsPanel" class="panel hidden">
+    <h2>Station Ratings</h2>
+    <p>
+      Use this page to mark how popular each stop is. Assign a rating from 1 (low demand)
+      to 5 (very high demand) for every station. These ratings are used as multipliers
+      when generating passenger demand. The default ratings reflect typical usage:
+      Ilidža, Koledž, Otoka, Marijin Dvor, Drvenija and Tehnička škola are pre‑rated
+      as high traffic stops. Adjust any value to customise demand weighting.
+    </p>
+    <div id="ratingsTableContainer"></div>
+  </section>
+
+  <!-- Metrics panel for configuring energy, emissions and demand distribution. -->
+  <section id="metricsPanel" class="panel hidden">
+    <h2>Energy, Emissions &amp; Demand</h2>
+    <p>
+      Use this page to configure energy use, carbon emissions and demand generation
+      coefficients. To learn more about each parameter, hover over the small
+      <strong>?</strong> icons next to their labels. The definitions are sourced from
+      official reports and academic literature.
+    </p>
+    <h3>Calculation formulas</h3>
+    <p>The simulation estimates energy consumed and CO₂ saved for each tram segment. For a segment of length <em>d</em> km carrying <em>n</em> passengers:</p>
+    <ul>
+      <li><em>Energy consumed</em> (kWh) = <strong>energy per vehicle km</strong> × <em>d</em>.</li>
+      <li><em>Car emissions avoided</em> (kg CO₂) = <strong>car CO₂ per passenger km</strong> × <em>n</em> × <em>d</em>.</li>
+      <li><em>Tram emissions</em> (kg CO₂) = <strong>energy per vehicle km</strong> × <em>d</em> × <strong>electricity carbon factor</strong>.</li>
+      <li><em>Net CO₂ savings</em> (kg CO₂) = car emissions avoided – tram emissions.</li>
+    </ul>
+    <p>Passenger demand is generated randomly within a range (base demand) and then scaled by time‑of‑day weights and station multipliers. High‑traffic stations and the Hrasnica branch receive extra weightings.</p>
+    <h3>Parameters</h3>
+    <div class="metrics-grid">
+      <label>
+        Energy per vehicle km (kWh):
+        <input id="energyPerKm" type="number" step="0.01" min="0" value="3.33" />
+        <span class="info" title="Electricity required for a tram to travel one kilometre. Modern light rail vehicles consume about 12 MJ per vehicle‑km (≈ 3.33 kWh/km). [1]">?</span>
+      </label>
+      <label>
+        Electricity CO₂ per kWh (kg):
+        <input id="electricityCO2" type="number" step="0.01" min="0" value="0.288" />
+        <span class="info" title="Average carbon dioxide emitted per kilowatt‑hour of electricity generated. EU electricity generation in 2023 had a carbon intensity of about 242 g CO₂ per kWh (0.242 kg CO₂/kWh). [2]">?</span>
+      </label>
+      <label>
+        Car CO₂ per passenger km (kg):
+        <input id="carCO2" type="number" step="0.001" min="0" value="0.07" />
+        <span class="info" title="Average carbon dioxide emitted per passenger kilometre for private cars. New passenger cars registered in Europe in 2023 emitted around 107 g CO₂ per km. Assuming about 1.5 occupants yields roughly 0.07 kg CO₂ per passenger‑km. [3]">?</span>
+      </label>
+      <label>
+        Base demand max:
+        <!-- Increased default to generate larger passenger flows -->
+        <input id="baseDemandMax" type="number" step="1" min="1" value="40" />
+        <span class="info" title="Maximum number of passengers arriving at a station in any 15‑minute period before applying time‑of‑day or station‑specific weighting. Raising this increases overall demand in the model.">?</span>
+      </label>
+      <!-- The mass‑station and Hrasnica factors have been removed in favour of per‑station ratings on the Station Ratings tab -->
+    </div>
+
+    <h3>References</h3>
+    <ol class="citations">
+      <li id="cite1"><span>Public Transport Users Association.</span> “Myth: Public transport doesn’t really save energy.” PTUA, updated 2023. Estimates that trams consume around 12 MJ per vehicle‑km (≈ 3.33 kWh/km).
+        <a href="https://ptua.org.au/myths/energy/" target="_blank" rel="noopener">https://ptua.org.au/myths/energy/</a>. Accessed 31 Jan 2026.
+      </li>
+      <li id="cite2"><span>Ember.</span> “EU Electricity Trends.” <em>European Electricity Review 2024</em>, Ember, 2024. Notes that the EU electricity mix in 2023 had a carbon intensity of 242 g CO₂ per kWh.
+        <a href="https://ember-energy.org/latest-insights/european-electricity-review-2024/eu-electricity-trends/" target="_blank" rel="noopener">https://ember-energy.org/latest-insights/european-electricity-review-2024/eu-electricity-trends/</a>. Accessed 31 Jan 2026.
+      </li>
+      <li id="cite3"><span>International Council on Clean Transportation.</span> “CO₂ emissions from new passenger cars in Europe: Car manufacturers’ performance in 2023.” 18 Sept 2024. Reports average emissions of 107 g CO₂ per km for new passenger cars in 2023.
+        <a href="https://theicct.org/publication/co2-emissions-new-pv-europe-car-manufacturers-performance-2023-sept24/" target="_blank" rel="noopener">https://theicct.org/publication/co2-emissions-new-pv-europe-car-manufacturers-performance-2023-sept24/</a>. Accessed 31 Jan 2026.
+      </li>
+    </ol>
+    <p>
+      Modifying any of the above inputs will regenerate passenger demand and
+      update the energy and emissions coefficients used in the simulation.
+    </p>
+  </section>
+
+  <script src="script.js"></script>
+  <!-- Load Chart.js library for demand distribution charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</body>
+</html>

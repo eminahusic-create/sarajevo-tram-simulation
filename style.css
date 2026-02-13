@@ -1,0 +1,340 @@
+/* Modern styling for Sarajevo Tram Simulation */
+
+:root {
+  --primary-color: #0066cc;
+  --primary-color-dark: #004a99;
+  --secondary-color: #f5f7fb;
+  --background-color: #eef1f6;
+  --card-background: #ffffff;
+  --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  --border-color: #dcdfe6;
+  --text-color: #212529;
+  --heading-color: #083d77;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  margin: 0;
+  padding: 0 1rem;
+  background-color: var(--background-color);
+  color: var(--text-color);
+}
+
+h1 {
+  text-align: center;
+  margin-top: 1rem;
+  color: var(--heading-color);
+}
+
+/* Tabs */
+.tab-bar {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tab {
+  padding: 0.6rem 1rem;
+  margin: 0 0.3rem;
+  background-color: var(--secondary-color);
+  border: 1px solid var(--border-color);
+  border-bottom: none;
+  border-radius: 0.75rem 0.75rem 0 0;
+  cursor: pointer;
+  color: var(--heading-color);
+  font-weight: 500;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.tab:hover {
+  background-color: var(--primary-color);
+  color: #fff;
+}
+
+.tab.active {
+  background-color: var(--primary-color);
+  color: #fff;
+  border-color: var(--primary-color);
+}
+
+/* Panels as cards */
+.panel {
+  display: none;
+  background-color: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--card-shadow);
+}
+
+.panel:not(.hidden) {
+  display: block;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+th, td {
+  border: 1px solid var(--border-color);
+  padding: 0.4rem 0.6rem;
+  text-align: center;
+}
+
+th {
+  background-color: var(--secondary-color);
+  font-weight: 600;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f8f9fc;
+}
+
+/* Inputs and selects */
+input[type="number"],
+select {
+  width: 5rem;
+  padding: 0.3rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.25rem;
+  background-color: #fff;
+  color: var(--text-color);
+}
+
+/* Buttons */
+button {
+  padding: 0.4rem 0.8rem;
+  border: none;
+  border-radius: 0.4rem;
+  background-color: var(--primary-color);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--primary-color-dark);
+}
+
+button:disabled {
+  background-color: #a0a8b8;
+  cursor: not-allowed;
+}
+
+/* Import label */
+.import-label {
+  position: relative;
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  margin-left: 0.5rem;
+  background-color: var(--primary-color);
+  color: #fff;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.import-label:hover {
+  background-color: var(--primary-color-dark);
+}
+
+.import-label input {
+  display: none;
+}
+
+/* Controls bar */
+.controls {
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.controls select {
+  width: auto;
+}
+
+/* Traffic light input */
+.controls label.traffic-light input {
+  width: 4rem;
+  padding: 0.2rem;
+  text-align: center;
+}
+
+/* Legend */
+.legend {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.legend div {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.legend .swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #000;
+}
+
+/* Canvas */
+#simCanvas {
+  width: 100%;
+  border: 1px solid var(--border-color);
+  background-color: #fff;
+  border-radius: 0.5rem;
+}
+
+/* Progress bar */
+.progress-container {
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.progress-container input[type="range"] {
+  flex: 1;
+}
+
+/* Stats panel */
+.stats {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background-color: var(--secondary-color);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  box-shadow: var(--card-shadow);
+}
+
+/* Results and schedules */
+.results-controls {
+  margin-top: 1rem;
+  display: flex;
+  gap: 1rem;
+}
+
+.results {
+  margin-top: 1rem;
+  padding: 0.5rem;
+  background-color: var(--secondary-color);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  max-height: 300px;
+  overflow-y: auto;
+  box-shadow: var(--card-shadow);
+}
+
+/* Metrics grid */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.6rem 1rem;
+  margin-top: 0.5rem;
+}
+
+.metrics-grid label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  background-color: var(--secondary-color);
+  padding: 0.6rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  box-shadow: var(--card-shadow);
+}
+
+.metrics-grid input[type="number"] {
+  margin-top: 0.4rem;
+  width: 6rem;
+  padding: 0.4rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.25rem;
+  background-color: #fff;
+  color: var(--text-color);
+}
+
+/* Tooltip icon */
+.info {
+  display: inline-block;
+  margin-left: 0.2rem;
+  color: var(--primary-color);
+  cursor: help;
+  font-weight: bold;
+}
+
+.info:hover {
+  color: var(--primary-color-dark);
+}
+
+/* Demand table input size */
+#demandTableContainer table input {
+  width: 3rem;
+}
+
+/* Scenario configuration section */
+.scenario-config {
+  margin-top: 1.5em;
+  padding: 1em;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  border: 1px solid #e2e6ea;
+}
+.scenario-config h3 {
+  margin-top: 0;
+  margin-bottom: 0.5em;
+}
+.scenario-config label {
+  margin-right: 1em;
+}
+.scenario-config select {
+  margin-left: 0.5em;
+}
+.scenario-config button {
+  margin-left: 1em;
+}
+
+/* Filters for line visibility */
+#filterControls {
+  margin-top: 1em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#filterControls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9rem;
+  background-color: #f2f2f2;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text-color);
+}
+#filterControls input[type="checkbox"] {
+  margin: 0;
+}
